@@ -1,0 +1,35 @@
+name: 'DependaFix AI Remediation'
+description: 'Automatically fixes breaking frontend syntax changes from Dependabot updates using the Google Antigravity SDK.'
+author: 'Yochan Enterprises'
+branding:
+  icon: 'terminal'
+  color: 'purple'
+
+inputs:
+  gemini_api_key:
+    description: 'Your Gemini API Key from Google AI Studio'
+    required: true
+  error_log:
+    description: 'The failed build log output'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Install Antigravity SDK
+      run: pip install google-antigravity
+      shell: bash
+
+    - name: Run Remediation Agent
+      run: |
+        echo "$BUILD_ERRORS" > error_log.txt
+        python remediation_agent.py --error-log error_log.txt
+      shell: bash
+      env:
+        GEMINI_API_KEY: ${{ inputs.gemini_api_key }}
+        BUILD_ERRORS: ${{ inputs.error_log }}
