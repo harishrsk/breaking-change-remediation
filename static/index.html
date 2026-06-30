@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breaking-Change Remediation Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="glowglow-1"></div>
+    <div class="glowglow-2"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="icon">⚡</span>
+                <h1>Remediate<span>AI</span></h1>
+            </div>
+            <p class="subtitle">Automated Breaking-Change Remediation Agent</p>
+        </header>
+
+        <div class="grid-layout">
+            <!-- Configuration Section -->
+            <section class="panel glass-card" id="config-panel">
+                <h2>1. Agent Settings</h2>
+                
+                <div class="form-group">
+                    <label for="provider">LLM Provider</label>
+                    <select id="provider" name="provider">
+                        <option value="gemini" selected>Google Gemini (Antigravity)</option>
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic (Claude)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">Model</label>
+                    <select id="model" name="model">
+                        <!-- Populated by JavaScript based on provider -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="api_key">API Key</label>
+                    <input type="password" id="api_key" name="api_key" placeholder="Enter API Key...">
+                </div>
+
+                <div class="form-group">
+                    <label for="workspace">Local Workspace Path</label>
+                    <input type="text" id="workspace" name="workspace" value="." placeholder="Absolute path or relative to repo...">
+                </div>
+
+                <button id="btn-remediate" class="btn btn-primary">Start Remediation</button>
+            </section>
+
+            <!-- Error Log Input -->
+            <section class="panel glass-card" id="input-panel">
+                <h2>2. Build Error Log</h2>
+                <div class="upload-area" id="drop-zone">
+                    <span class="upload-icon">📄</span>
+                    <p>Drag & Drop error_log.txt here or paste content below</p>
+                    <input type="file" id="file-input" style="display: none;" accept=".txt,.log">
+                </div>
+                <textarea id="error-log" placeholder="Paste your npm build or test stderr log here..."></textarea>
+            </section>
+
+            <!-- Console Logs Output -->
+            <section class="panel glass-card col-span-2" id="console-panel">
+                <div class="console-header">
+                    <h2>3. Execution Logs</h2>
+                    <span class="status-indicator idle" id="status-badge">Idle</span>
+                </div>
+                <div class="console-box" id="console-output">
+                    <div class="console-line system">&gt;_ Awaiting configuration. Click "Start Remediation" to begin.</div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <script src="/static/main.js"></script>
+</body>
+</html>
