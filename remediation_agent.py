@@ -4,7 +4,7 @@ import asyncio
 from google.antigravity import Agent, LocalAgentConfig
 from google.antigravity.hooks import policy
 
-async def run_agent(error_log_path, workspace_path):
+async def run_agent(error_log_path, workspace_path, model_name):
     try:
         with open(error_log_path, 'r') as f:
             error_content = f.read()
@@ -42,7 +42,7 @@ async def run_agent(error_log_path, workspace_path):
     # Setting `workspaces=[workspace_path]` automatically restricts file system operations
     # to the workspace folder by prepending the `policy.workspace_only()` hooks.
     config = LocalAgentConfig(
-        model="gemini-3.5-flash",
+        model=model_name,
         system_instructions=system_instruction,
         policies=policies,
         workspaces=[workspace_path]
@@ -68,9 +68,10 @@ def main():
     parser = argparse.ArgumentParser(description="Breaking-Change Remediation Agent")
     parser.add_argument("--error-log", required=True, help="Path to the error log file")
     parser.add_argument("--workspace", default=".", help="Local workspace directory")
+    parser.add_argument("--model", default="gemini-3.5-flash", help="Gemini model name (e.g. gemini-1.5-flash)")
     args = parser.parse_args()
 
-    asyncio.run(run_agent(args.error_log, args.workspace))
+    asyncio.run(run_agent(args.error_log, args.workspace, args.model))
 
 if __name__ == "__main__":
     main()
