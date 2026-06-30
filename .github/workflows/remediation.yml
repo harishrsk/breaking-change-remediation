@@ -1,0 +1,69 @@
+name: Breaking-Change Remediation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    # Only run this job if the PR author is dependabot
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    
+    # Needs permissions to push back to the PR branch
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # Check out the PR branch specifically to push back
+          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Build
+        id: build
+        # Capture stderr and continue on error so we can remediate it
+        run: |
+          npm run build 2> error_log.txt
+        continue-on-error: true
+
+      - name: Set up Python
+        if: steps.build.outcome == 'failure'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install google-antigravity
+        if: steps.build.outcome == 'failure'
+        run: pip install google-antigravity
+
+      - name: Run Remediation Agent
+        if: steps.build.outcome == 'failure'
+        run: python remediation_agent.py --error-log error_log.txt
+
+      - name: Commit and Push Fixed Files
+        if: steps.build.outcome == 'failure'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          
+          # Only commit if the agent actually made changes
+          if git diff --staged --quiet; then
+            echo "No changes were made by the remediation agent."
+            exit 1 # Fail the workflow so the user knows build is still broken
+          else
+            git commit -m "fix: auto-remediate breaking changes from dependabot"
+            git push
+          fi
