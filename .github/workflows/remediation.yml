@@ -3,6 +3,7 @@ name: Breaking-Change Remediation
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 jobs:
   remediate:
